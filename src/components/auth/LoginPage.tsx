@@ -10,6 +10,7 @@ import {
   LogIn,
   ShieldCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { useTasmik } from '../../context/TasmikContext';
 import { Role } from '../../types/tasmik';
@@ -37,12 +38,23 @@ const ROLE_OPTIONS = [
 ] as const;
 
 export function LoginPage() {
-  const { loginWithGoogle, loginWithPasscode, setupInitialPasscodes, schoolSettings } = useTasmik();
+  const {
+    loginWithGoogle,
+    loginWithPasscode,
+    setupInitialPasscodes,
+    schoolSettings,
+    toasts,
+    dismissToast,
+  } = useTasmik();
   const [imgError, setImgError] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
 
-  const [checkingStatus, setCheckingStatus] = useState(true);
-  const [serverAuthAvailable, setServerAuthAvailable] = useState(true);
+  const isStaticPagesHost =
+    import.meta.env.VITE_GITHUB_PAGES === 'true' ||
+    (typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io'));
+
+  const [checkingStatus, setCheckingStatus] = useState(!isStaticPagesHost);
+  const [serverAuthAvailable, setServerAuthAvailable] = useState(!isStaticPagesHost);
   const [passcodesConfigured, setPasscodesConfigured] = useState(false);
 
   // Unified Role Selector + Password Login
@@ -59,6 +71,13 @@ export function LoginPage() {
   const [savingSetup, setSavingSetup] = useState(false);
 
   useEffect(() => {
+    if (isStaticPagesHost) {
+      setCheckingStatus(false);
+      setServerAuthAvailable(false);
+      setPasscodesConfigured(false);
+      return;
+    }
+
     let active = true;
     fetch('/api/auth/passcode-status')
       .then(async (res) => {
@@ -86,7 +105,7 @@ export function LoginPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isStaticPagesHost]);
 
   const handleSelectRole = (role: Role) => {
     setSelectedRole(role);
@@ -450,6 +469,35 @@ export function LoginPage() {
           </div>
         </div>
       </div>
+
+      {/* Login Toast Notifications */}
+      {toasts.length > 0 && (
+        <div className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2">
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              role="status"
+              className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-xs font-medium shadow-lg ${
+                toast.type === 'error'
+                  ? 'border-red-200 bg-red-50 text-red-800'
+                  : toast.type === 'info'
+                  ? 'border-[#C59B27]/40 bg-[#FBF6E8] text-[#6B4F0D]'
+                  : 'border-[#B9D8CA] bg-[#0B3B2E] text-white'
+              }`}
+            >
+              <span>{toast.message}</span>
+              <button
+                type="button"
+                onClick={() => dismissToast(toast.id)}
+                className="opacity-70 hover:opacity-100"
+                aria-label="Tutup notifikasi"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

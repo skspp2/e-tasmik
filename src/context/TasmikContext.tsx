@@ -578,7 +578,17 @@ export function TasmikProvider({ children }: { children: React.ReactNode }) {
       addToast('Berjaya log masuk dengan akaun Google.', 'success');
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Log masuk dibatalkan.';
-      addToast(`Gagal log masuk: ${msg}`, 'error');
+      if (msg.includes('unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'domain ini';
+        addToast(
+          `Domain "${host}" belum dibenarkan di Firebase Console (Authentication → Settings → Authorized domains).`,
+          'error'
+        );
+      } else if (msg.includes('popup-blocked')) {
+        addToast('Tetingkap log masuk Google disekat oleh pelayar. Sila benarkan popup untuk laman ini.', 'error');
+      } else {
+        addToast(`Gagal log masuk: ${msg}`, 'error');
+      }
     }
   }, [addToast]);
 

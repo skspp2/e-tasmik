@@ -29,6 +29,8 @@ jobs:
       - name: Tetapkan konfigurasi GitHub Pages
         id: pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Sediakan VITE_BASE_PATH
         shell: bash
@@ -54,8 +56,10 @@ jobs:
           VITE_GITHUB_PAGES: "true"
         run: npm run build
 
-      - name: Sediakan halaman fallback SPA
-        run: cp dist/index.html dist/404.html
+      - name: Sediakan halaman fallback SPA dan .nojekyll
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
 
       - name: Muat naik artifak GitHub Pages
         uses: actions/upload-pages-artifact@v3

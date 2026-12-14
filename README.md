@@ -6,40 +6,29 @@
 
 ---
 
-## Ringkasan Sistem
+## Cara Papar Secara Percuma di GitHub Pages (2 Pilihan)
 
-**SISTEM e-TASMIK** dibangunkan untuk memudahkan pengurusan rekod tasmik harian, penilaian berkala, laporan prestasi, dan pemantauan bacaan kendiri murid di rumah merentas tiga peranan:
+Repositori ini kini menyokong kedua-dua cara paparan terus di GitHub Pages supaya ia dapat dibuka secara langsung di pelayar:
 
-- **Pentadbir**: Mengurus guru, murid, kelas, sesi akademik, akaun pengguna, rekod audit, dan tetapan sekolah.
-- **Guru Tasmik**: Merekod sesi tasmik murid, menilai bacaan (Tajwid, Fasahah, Kelancaran, Adab), serta menyemak bacaan murid di rumah.
-- **Murid**: Melihat tahap bacaan terkini, sejarah tasmik, penilaian guru, dan menghantar rekod bacaan di rumah untuk disemak guru.
+### Pilihan 1 (Paling Pantas — Folder `/docs` Siap Dibina)
+Folder `/docs` dalam repositori ini sudah mengandungi hasil binaan statik lengkap (`index.html`, `404.html`, `.nojekyll`, aset gambar, dan kod JS/CSS):
 
----
-
-## Kenapa Kod Sumber Tidak Terus Papar Jika Dibuka Terus di GitHub?
-
-Aplikasi ini dibina menggunakan **React, TypeScript, Vite, dan Tailwind CSS**. Fail mentah seperti `.tsx` tidak boleh dijalankan terus oleh pelayar web tanpa proses binaan (`npm run build`) untuk menghasilkan fail statik dalam folder `dist/`. Selain itu, URL projek GitHub Pages menggunakan sub-laluan seperti `https://nama-pengguna.github.io/nama-repositori/`.
-
-Repositori ini kini telah dilengkapkan dengan:
-1. **Aliran Kerja GitHub Actions** (`.github/workflows/deploy.yml`) yang membina folder `dist/` secara automatik dan menerbitkannya ke **GitHub Pages (Percuma)**.
-2. **Laluan asas dinamik (`VITE_BASE_PATH`)** supaya logo sekolah, aset imej, skrip, dan gaya CSS dimuatkan dengan betul di URL GitHub Pages.
-3. **Penghalaan `HashRouter` automatik** pada domain `*.github.io` (beserta salinan `404.html`) supaya muat semula halaman tidak menghasilkan ralat 404.
-4. **Pengesanan pengehosan statik pada skrin log masuk** supaya paparan GitHub Pages terus menggunakan **Log Masuk Akaun Google (Firebase)** kerana GitHub Pages tidak menjalankan pelayan Node.js (`server.ts`).
-
----
-
-## Cara Papar Secara Percuma Melalui GitHub Pages
-
-1. **Muat naik / Push semua fail** ke repositori GitHub anda pada cawangan `main` (atau `master`).
-2. Di GitHub, buka tab **Settings** &rarr; **Pages**.
-3. Pada bahagian **Build and deployment** &rarr; **Source**, pilih **GitHub Actions**.
-4. Pergi ke tab **Actions** dan pastikan workflow **Deploy ke GitHub Pages** berjaya dijalankan (`Success`).
-5. Buka pautan URL percuma yang dipaparkan oleh GitHub Pages:
+1. Muat naik (*push*) semua fail ke repositori GitHub anda (cawangan `main`).
+2. Di GitHub, buka **Settings** &rarr; **Pages**.
+3. Pada **Build and deployment** &rarr; **Source**, pilih **Deploy from a branch**.
+4. Pilih **Branch: `main`** dan folder **`/docs`**, kemudian klik **Save**.
+5. Tunggu 1–2 minit dan buka URL GitHub Pages yang diberikan:
    `https://<nama-pengguna>.github.io/<nama-repositori>/`
 
-### Penting: Aktifkan Log Masuk Google Firebase pada Domain GitHub Pages
+### Pilihan 2 (Binaan Automatik Melalui GitHub Actions)
+1. Di GitHub, buka **Settings** &rarr; **Pages** &rarr; **Source** dan pilih **GitHub Actions**.
+2. Setiap kali kod dikemas kini ke `main`, workflow `.github/workflows/deploy.yml` akan membina dan menerbitkan aplikasi secara automatik.
 
-Untuk membolehkan guru, pentadbir, dan murid log masuk serta berkongsi data secara masa nyata melalui pautan GitHub Pages:
+---
+
+## Wajib: Aktifkan Log Masuk Google Firebase untuk Domain GitHub Pages
+
+Kerana GitHub Pages adalah pengehosan statik percuma tanpa pelayan Node.js, log masuk pada GitHub Pages menggunakan **Akaun Google (Firebase)** untuk menyimpan dan menyegerakkan data guru, murid, dan tasmik secara masa nyata:
 
 1. Buka [Firebase Console](https://console.firebase.google.com/) dan pilih projek **`gen-lang-client-0758010401`**.
 2. Pergi ke **Authentication** &rarr; **Settings** &rarr; **Authorized domains**.
@@ -47,18 +36,23 @@ Untuk membolehkan guru, pentadbir, dan murid log masuk serta berkongsi data seca
 
 ---
 
-## Menjalankan Secara Tempatan / Pelayan Penuh (Pilihan)
+## Ringkasan Ciri Utama
 
-Jika anda menjalankan sistem bersama pelayan Node.js (`server.ts`) untuk sokongan kata laluan peranan tempatan di samping Firebase:
+- **Pentadbir**: Mengurus guru, murid, kelas, sesi akademik, akaun pengguna, rekod audit, sandaran JSON, dan tetapan sekolah.
+- **Guru Tasmik**: Merekod sesi tasmik harian, menilai bacaan (Tajwid, Fasahah, Kelancaran, Adab), serta menyemak bacaan murid di rumah.
+- **Murid**: Melihat tahap bacaan terkini, sejarah tasmik, penilaian guru, dan menghantar rekod bacaan di rumah.
+
+---
+
+## Menjalankan Secara Tempatan / Pelayan Penuh
 
 ```bash
 npm install
 npm run dev
 ```
 
-Untuk membina versi produksi:
+Untuk membina semula folder `/docs` bagi GitHub Pages selepas mengubah kod:
 
 ```bash
-npm run build
-npm start
+npm run build:pages
 ```
