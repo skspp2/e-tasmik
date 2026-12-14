@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
-import { Edit3, Plus, Trash2, Users, X } from 'lucide-react';
+import { Database, Edit3, Plus, Trash2, Users, X } from 'lucide-react';
 import { useTasmik } from '../context/TasmikContext';
 import { Role, SchoolClass } from '../types/tasmik';
 
 export function ClassesPage() {
   const {
     currentUser,
+    firebaseReady,
+    loadingData,
     classes,
     students,
     teachers,
     academicSessions,
+    initializeSchoolStructure,
     addClass,
     updateClass,
     deleteClass,
+    addToast,
   } = useTasmik();
 
   const role = currentUser?.role || Role.STUDENT;
@@ -48,7 +52,10 @@ export function ClassesPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeSession) return;
+    if (!activeSession) {
+      addToast('Sila aktifkan sesi akademik terlebih dahulu sebelum menambah kelas.', 'error');
+      return;
+    }
     if (editing) {
       await updateClass(editing.id, {
         namaKelas,
@@ -83,20 +90,36 @@ export function ClassesPage() {
           </p>
         </div>
         {role === Role.ADMIN && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B3B2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114D3C] whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-4 w-4 text-[#E6C567]" />
-            <span>Tambah Kelas</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {firebaseReady && academicSessions.length === 0 && (
+              <button
+                type="button"
+                onClick={initializeSchoolStructure}
+                disabled={loadingData}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C59B27] bg-[#FBF6E8] px-3.5 py-2 text-xs font-semibold text-[#6B4F0D] hover:bg-[#F5E9C8] disabled:opacity-50 whitespace-nowrap"
+              >
+                <Database className="h-3.5 w-3.5" />
+                <span>{loadingData ? 'Mengaktifkan...' : 'Aktifkan Sesi 2027 & Kelas Asas'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B3B2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114D3C] whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-4 w-4 text-[#E6C567]" />
+              <span>Tambah Kelas</span>
+            </button>
+          </div>
         )}
       </div>
 
       {classes.length === 0 ? (
         <div className="rounded-xl border border-[#DCE5E0] bg-white p-10 text-center text-sm text-[#5E736B]">
           Belum ada kelas didaftarkan bagi sesi ini.
+          {role === Role.ADMIN && firebaseReady && academicSessions.length === 0
+            ? ' Klik "Aktifkan Sesi 2027 & Kelas Asas" di atas untuk bermula.'
+            : ''}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

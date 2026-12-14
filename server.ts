@@ -184,6 +184,7 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = path.resolve(__dirname, '.data');
 const HOME_READINGS_LEGACY_FILE = path.resolve(DATA_DIR, 'home-readings.json');
 const SCHOOL_STORE_FILE = path.resolve(DATA_DIR, 'tasmik-store.json');
+const PASSCODES_FILE = path.resolve(DATA_DIR, 'passcodes.json');
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
@@ -195,9 +196,44 @@ const SESSION_SIGNING_KEY =
 
 const VALID_ROLES: readonly RoleKey[] = ['ADMIN', 'TEACHER', 'STUDENT'];
 
-// One-time runtime claim store (used only if process.env passcodes are unset)
+// Persistent runtime claim store (used only if process.env passcodes are unset)
 const claimedHashes: Partial<Record<RoleKey, HashedPasscode>> = {};
 let claimedLocked = false;
+
+function loadClaimedPasscodes() {
+  try {
+    if (!fs.existsSync(PASSCODES_FILE)) return;
+    const parsed = JSON.parse(fs.readFileSync(PASSCODES_FILE, 'utf8')) as Partial<
+      Record<RoleKey, HashedPasscode>
+    >;
+    if (
+      parsed.ADMIN?.salt &&
+      parsed.ADMIN?.hash &&
+      parsed.TEACHER?.salt &&
+      parsed.TEACHER?.hash &&
+      parsed.STUDENT?.salt &&
+      parsed.STUDENT?.hash
+    ) {
+      claimedHashes.ADMIN = parsed.ADMIN;
+      claimedHashes.TEACHER = parsed.TEACHER;
+      claimedHashes.STUDENT = parsed.STUDENT;
+      claimedLocked = true;
+    }
+  } catch {
+    // Ignore unreadable passcodes file
+  }
+}
+
+function saveClaimedPasscodes() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  const tmpFile = path.resolve(DATA_DIR, 'passcodes.tmp.json');
+  fs.writeFileSync(tmpFile, JSON.stringify(claimedHashes, null, 2), 'utf8');
+  fs.renameSync(tmpFile, PASSCODES_FILE);
+}
+
+loadClaimedPasscodes();
 
 // In-memory rate limit tracker per IP
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -314,21 +350,21 @@ function createInitialStore(): ServerSchoolStore {
     },
     academicSessions: [
       {
-        id: 'sesi-2026',
-        namaSesi: 'Sesi Akademik 2026/2027',
-        tahun: 2026,
-        tarikhMula: '2026-01-12',
-        tarikhTamat: '2026-11-20',
+        id: 'sesi-2027',
+        namaSesi: 'Sesi Akademik 2027',
+        tahun: 2027,
+        tarikhMula: '2027-01-11',
+        tarikhTamat: '2027-11-19',
         aktif: true,
       },
     ],
     classes: [
-      { id: 'kelas-1-is', namaKelas: '1 Ibnu Sina', tahun: 1, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2026', kapasiti: 35, aktif: true },
-      { id: 'kelas-2-af', namaKelas: '2 Al-Farabi', tahun: 2, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2026', kapasiti: 35, aktif: true },
-      { id: 'kelas-3-ak', namaKelas: '3 Al-Khawarizmi', tahun: 3, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2026', kapasiti: 35, aktif: true },
-      { id: 'kelas-4-ab', namaKelas: '4 Al-Biruni', tahun: 4, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2026', kapasiti: 35, aktif: true },
-      { id: 'kelas-5-ag', namaKelas: '5 Al-Ghazali', tahun: 5, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2026', kapasiti: 35, aktif: true },
-      { id: 'kelas-6-ai', namaKelas: '6 Al-Idrisi', tahun: 6, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2026', kapasiti: 35, aktif: true },
+      { id: 'kelas-1-is', namaKelas: '1 Ibnu Sina', tahun: 1, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2027', kapasiti: 35, aktif: true },
+      { id: 'kelas-2-af', namaKelas: '2 Al-Farabi', tahun: 2, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2027', kapasiti: 35, aktif: true },
+      { id: 'kelas-3-ak', namaKelas: '3 Al-Khawarizmi', tahun: 3, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2027', kapasiti: 35, aktif: true },
+      { id: 'kelas-4-ab', namaKelas: '4 Al-Biruni', tahun: 4, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2027', kapasiti: 35, aktif: true },
+      { id: 'kelas-5-ag', namaKelas: '5 Al-Ghazali', tahun: 5, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2027', kapasiti: 35, aktif: true },
+      { id: 'kelas-6-ai', namaKelas: '6 Al-Idrisi', tahun: 6, aliran: 'Perdana', guruKelasId: '', sessionId: 'sesi-2027', kapasiti: 35, aktif: true },
     ],
     teachers: [],
     students: [],
@@ -455,6 +491,7 @@ async function startServer() {
     claimedHashes.TEACHER = hashPasscode(teacherPasscode);
     claimedHashes.STUDENT = hashPasscode(studentPasscode);
     claimedLocked = true;
+    saveClaimedPasscodes();
 
     res.json({ ok: true, configured: true });
   });
@@ -782,7 +819,7 @@ async function startServer() {
     }
     const body = req.body as Record<string, unknown>;
     const namaKelas = clampString(body.namaKelas, 80);
-    const sessionId = clampString(body.sessionId, 64) || schoolStore.academicSessions[0]?.id || 'sesi-2026';
+    const sessionId = clampString(body.sessionId, 64) || schoolStore.academicSessions[0]?.id || 'sesi-2027';
     if (!namaKelas) {
       res.status(400).json({ error: 'Nama kelas diperlukan.' });
       return;
@@ -982,7 +1019,7 @@ async function startServer() {
       teacherId: clampString(body.teacherId, 64) || 'guru-tasmik',
       teacherUid: `passcode-${session.role.toLowerCase()}`,
       classId: clampString(body.classId, 64),
-      sessionId: clampString(body.sessionId, 64) || schoolStore.academicSessions[0]?.id || 'sesi-2026',
+      sessionId: clampString(body.sessionId, 64) || schoolStore.academicSessions[0]?.id || 'sesi-2027',
       tarikh,
       jenisBacaan,
       ...(tahapIqra ? { tahapIqra } : {}),
@@ -1127,7 +1164,7 @@ async function startServer() {
       teacherId: clampString(body.teacherId, 64) || 'guru-tasmik',
       teacherUid: `passcode-${session.role.toLowerCase()}`,
       classId: clampString(body.classId, 64),
-      sessionId: clampString(body.sessionId, 64) || schoolStore.academicSessions[0]?.id || 'sesi-2026',
+      sessionId: clampString(body.sessionId, 64) || schoolStore.academicSessions[0]?.id || 'sesi-2027',
       tarikh,
       tempohPenilaian,
       markahTajwid: clampIntValue(body.markahTajwid, 0, 100),

@@ -19,6 +19,7 @@ export function EvaluationsPage() {
     academicSessions,
     addEvaluation,
     deleteEvaluation,
+    addToast,
   } = useTasmik();
 
   const role = currentUser?.role || Role.STUDENT;
@@ -50,7 +51,14 @@ export function EvaluationsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const st = students.find((s) => s.id === studentId);
-    if (!st || !activeSession) return;
+    if (!st) {
+      addToast('Sila daftarkan murid terlebih dahulu sebelum merekod penilaian.', 'error');
+      return;
+    }
+    if (!activeSession) {
+      addToast('Tiada sesi akademik aktif ditemui.', 'error');
+      return;
+    }
 
     const teacherMatch =
       teachers.find((t) => t.uid === currentUser?.uid || t.id === currentUser?.teacherId) ||
@@ -330,7 +338,8 @@ export function EvaluationsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0B3B2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114D3C]"
+                  disabled={students.length === 0 || !activeSession}
+                  className="rounded-lg bg-[#0B3B2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114D3C] disabled:opacity-50"
                 >
                   Simpan Penilaian
                 </button>

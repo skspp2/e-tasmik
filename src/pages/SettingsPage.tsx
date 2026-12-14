@@ -193,7 +193,7 @@ export function SettingsPage() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#C59B27] bg-[#FBF6E8] px-3.5 py-2 text-xs font-semibold text-[#6B4F0D] hover:bg-[#F5E9C8] disabled:opacity-50"
               >
                 <Database className="h-3.5 w-3.5" />
-                <span>Aktifkan Sesi & Kelas Asas</span>
+                <span>Aktifkan Sesi 2027 &amp; Kelas Asas</span>
               </button>
             )}
             <button

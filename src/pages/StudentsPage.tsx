@@ -128,7 +128,7 @@ export function StudentsPage({ onQuickAddTasmik }: StudentsPageProps) {
   const openCreate = () => {
     setEditing(null);
     setNama('');
-    setKodMurid(`SPP-260${students.length + 1}`);
+    setKodMurid(`SPP-27${String(students.length + 1).padStart(3, '0')}`);
     setClassId(classes[0]?.id || '');
     setJantina('L');
     setGuruTasmikId(teachers[0]?.id || '');
@@ -253,7 +253,9 @@ export function StudentsPage({ onQuickAddTasmik }: StudentsPageProps) {
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-10 text-center text-sm text-[#5E736B]">
-                    Tiada murid ditemui bagi tapisan semasa.
+                    {students.length === 0
+                      ? 'Belum ada murid didaftarkan lagi. Klik "Tambah Murid" untuk mula mendaftar murid Sesi 2027.'
+                      : 'Tiada murid ditemui bagi tapisan semasa.'}
                   </td>
                 </tr>
               ) : (
@@ -371,6 +373,11 @@ export function StudentsPage({ onQuickAddTasmik }: StudentsPageProps) {
                       </option>
                     ))}
                   </select>
+                  {classes.length === 0 && (
+                    <p className="mt-1 text-[11px] text-[#9A7417]">
+                      Sila aktifkan sesi &amp; kelas terlebih dahulu di menu Pengurusan Kelas.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#2A4239]">Jantina</label>
@@ -485,7 +492,8 @@ export function StudentsPage({ onQuickAddTasmik }: StudentsPageProps) {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0B3B2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114D3C]"
+                  disabled={classes.length === 0}
+                  className="rounded-lg bg-[#0B3B2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114D3C] disabled:opacity-50"
                 >
                   Simpan Murid
                 </button>
