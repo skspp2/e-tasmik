@@ -12,7 +12,7 @@ export function SchoolLogo({
   if (!imgError) {
     return (
       <img
-        src="/assets/aistudio/Logo-SK-Sri-Pulai-Perdana-01_51d67197.jpg"
+        src={`${import.meta.env.BASE_URL}assets/aistudio/Logo-SK-Sri-Pulai-Perdana-01_51d67197.jpg`}
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}

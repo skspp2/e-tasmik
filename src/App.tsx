@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from './components/auth/LoginPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppShell } from './components/layout/AppShell';
@@ -119,12 +119,17 @@ function ProtectedRoutes() {
 }
 
 export default function App() {
+  const isGitHubPages =
+    import.meta.env.VITE_GITHUB_PAGES === 'true' ||
+    (typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io'));
+  const Router = isGitHubPages ? HashRouter : BrowserRouter;
+
   return (
     <ErrorBoundary>
       <TasmikProvider>
-        <BrowserRouter>
+        <Router>
           <ProtectedRoutes />
-        </BrowserRouter>
+        </Router>
       </TasmikProvider>
     </ErrorBoundary>
   );

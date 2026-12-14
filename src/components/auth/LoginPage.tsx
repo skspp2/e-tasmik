@@ -42,6 +42,7 @@ export function LoginPage() {
   const [signingIn, setSigningIn] = useState(false);
 
   const [checkingStatus, setCheckingStatus] = useState(true);
+  const [serverAuthAvailable, setServerAuthAvailable] = useState(true);
   const [passcodesConfigured, setPasscodesConfigured] = useState(false);
 
   // Unified Role Selector + Password Login
@@ -60,14 +61,24 @@ export function LoginPage() {
   useEffect(() => {
     let active = true;
     fetch('/api/auth/passcode-status')
-      .then((res) => res.json())
-      .then((data: { configured?: boolean }) => {
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error('Static hosting');
+        }
+        return (await res.json()) as { configured?: boolean };
+      })
+      .then((data) => {
         if (active) {
+          setServerAuthAvailable(true);
           setPasscodesConfigured(Boolean(data.configured));
         }
       })
       .catch(() => {
-        if (active) setPasscodesConfigured(false);
+        if (active) {
+          setServerAuthAvailable(false);
+          setPasscodesConfigured(false);
+        }
       })
       .finally(() => {
         if (active) setCheckingStatus(false);
@@ -148,7 +159,7 @@ export function LoginPage() {
       <div className="relative hidden lg:flex lg:flex-1 lg:flex-col lg:justify-between overflow-hidden bg-[#0B3B2E] p-12 text-white">
         {!imgError ? (
           <img
-            src="/src/assets/images/surau_tasmik_banner_1797264733469.jpg"
+            src={`${import.meta.env.BASE_URL}src/assets/images/surau_tasmik_banner_1797264733469.jpg`}
             alt="Ruang Tasmik al-Quran SK Sri Pulai Perdana"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
@@ -217,19 +228,44 @@ export function LoginPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#DCE5E0] bg-white p-4 sm:bg-[#FAFDFB] sm:p-5">
-            {checkingStatus ? (
-              <p className="py-4 text-center text-xs text-[#5E736B]">
-                Menyemak status pengesahan pelayan...
+          {checkingStatus ? (
+            <div className="rounded-xl border border-[#DCE5E0] bg-white p-5 text-center text-xs text-[#5E736B]">
+              Menyemak mod sambungan sistem...
+            </div>
+          ) : !serverAuthAvailable ? (
+            <div className="rounded-xl border border-[#DCE5E0] bg-white p-5 space-y-4">
+              <div>
+                <p className="text-xs font-bold text-[#0B3B2E]">
+                  Log Masuk Pangkalan Awan Firebase
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#566C63]">
+                  Aplikasi sedang dipaparkan melalui pengehosan statik (seperti GitHub Pages). Sila log masuk menggunakan Akaun Google untuk menyegerakkan data guru, murid, dan rekod tasmik secara langsung dengan Firebase.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={signingIn}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-lg bg-[#0B3B2E] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#114D3C] disabled:opacity-60"
+              >
+                <LogIn className="h-4 w-4 text-[#E6C567]" />
+                <span>{signingIn ? 'Menyambungkan Akaun...' : 'Log Masuk dengan Akaun Google'}</span>
+              </button>
+              <p className="text-[11px] leading-relaxed text-[#60756D]">
+                Nota Pentadbir: Pastikan domain GitHub Pages anda (contoh: <span className="font-mono">nama-anda.github.io</span>) telah dimasukkan dalam Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains.
               </p>
-            ) : !passcodesConfigured ? (
-              <form onSubmit={handleInitialSetup} className="space-y-3.5">
-                <div className="flex items-center gap-2 text-[#0B3B2E]">
-                  <KeyRound className="h-4 w-4 text-[#C59B27]" />
-                  <h3 className="text-xs font-bold">
-                    Aktifkan Kata Laluan Peranan (Kali Pertama)
-                  </h3>
-                </div>
+            </div>
+          ) : (
+            <>
+              <div className="rounded-xl border border-[#DCE5E0] bg-white p-4 sm:bg-[#FAFDFB] sm:p-5">
+                {!passcodesConfigured ? (
+                  <form onSubmit={handleInitialSetup} className="space-y-3.5">
+                    <div className="flex items-center gap-2 text-[#0B3B2E]">
+                      <KeyRound className="h-4 w-4 text-[#C59B27]" />
+                      <h3 className="text-xs font-bold">
+                        Aktifkan Kata Laluan Peranan (Kali Pertama)
+                      </h3>
+                    </div>
                 <p className="text-xs leading-relaxed text-[#5C7269]">
                   Masukkan kata laluan untuk ketiga-tiga peranan di bawah bagi mengaktifkan skrin log masuk, atau tetapkan dalam Settings &rarr; Secrets.
                 </p>
@@ -386,23 +422,25 @@ export function LoginPage() {
                 </button>
               </form>
             )}
-          </div>
+              </div>
 
-          {/* Firebase Google Login */}
-          <div className="border-t border-[#E6EEEA] pt-4">
-            <p className="text-xs font-semibold text-[#2E463D]">
-              Atau Segerak Pangkalan Awan Firebase
-            </p>
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={signingIn}
-              className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-lg border border-[#D4E0DA] bg-white px-4 py-2.5 text-xs font-semibold text-[#0B3B2E] transition-colors hover:bg-[#F3F7F5] disabled:opacity-60"
-            >
-              <LogIn className="h-4 w-4 text-[#C59B27]" />
-              <span>{signingIn ? 'Menyambungkan Akaun...' : 'Log Masuk dengan Akaun Google'}</span>
-            </button>
-          </div>
+              {/* Firebase Google Login */}
+              <div className="border-t border-[#E6EEEA] pt-4">
+                <p className="text-xs font-semibold text-[#2E463D]">
+                  Atau Segerak Pangkalan Awan Firebase
+                </p>
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={signingIn}
+                  className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-lg border border-[#D4E0DA] bg-white px-4 py-2.5 text-xs font-semibold text-[#0B3B2E] transition-colors hover:bg-[#F3F7F5] disabled:opacity-60"
+                >
+                  <LogIn className="h-4 w-4 text-[#C59B27]" />
+                  <span>{signingIn ? 'Menyambungkan Akaun...' : 'Log Masuk dengan Akaun Google'}</span>
+                </button>
+              </div>
+            </>
+          )}
 
           <div className="flex items-center gap-2 text-xs text-[#60756D]">
             <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#C59B27]" />
