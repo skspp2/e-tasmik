@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Application user profile and role assignment for e-Tasmik.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "emel": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["ADMIN", "TEACHER", "STUDENT"] },
+        "aktif": { "type": "boolean" },
+        "teacherId": { "type": "string", "maxLength": 64 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nama", "emel", "role", "aktif", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted administrator lookup document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "emel": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "emel", "nama", "createdAt"]
+    },
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "School-wide configuration for SK Sri Pulai Perdana e-Tasmik.",
+      "type": "object",
+      "properties": {
+        "namaSekolah": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "kodSekolah": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "alamat": { "type": "string", "maxLength": 240 },
+        "daerah": { "type": "string", "maxLength": 80 },
+        "negeri": { "type": "string", "maxLength": 80 },
+        "namaGuruBesar": { "type": "string", "maxLength": 120 },
+        "namaPenyelarasTasmik": { "type": "string", "maxLength": 120 },
+        "tunjukDataDemonstrasi": { "type": "boolean" },
+        "targetAyatMingguan": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["namaSekolah", "kodSekolah", "tunjukDataDemonstrasi", "targetAyatMingguan", "updatedAt"]
+    },
+    "AcademicSession": {
+      "title": "AcademicSession",
+      "description": "Academic year session configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "namaSesi": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "tahun": { "type": "integer" },
+        "tarikhMula": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "tarikhTamat": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "aktif": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "namaSesi", "tahun", "tarikhMula", "tarikhTamat", "aktif", "createdAt", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Primary school classroom cohort.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "namaKelas": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tahun": { "type": "integer" },
+        "aliran": { "type": "string", "maxLength": 60 },
+        "guruKelasId": { "type": "string", "maxLength": 64 },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kapasiti": { "type": "integer" },
+        "aktif": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "namaKelas", "tahun", "sessionId", "aktif", "createdAt", "updatedAt"]
+    },
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Tasmik teacher profile and assigned classes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "kodGuru": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "emel": { "type": "string", "format": "email", "maxLength": 160 },
+        "noTelefon": { "type": "string", "maxLength": 30 },
+        "jawatan": { "type": "string", "maxLength": 80 },
+        "kepakaran": { "type": "string", "maxLength": 120 },
+        "kelasIds": { "type": "array" },
+        "aktif": { "type": "boolean" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nama", "kodGuru", "emel", "jawatan", "kelasIds", "aktif", "createdAt", "updatedAt"]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Student Tasmik progress and classroom assignment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "kodMurid": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "namaKelas": { "type": "string", "maxLength": 80 },
+        "tahun": { "type": "integer" },
+        "jantina": { "type": "string", "enum": ["L", "P"] },
+        "guruTasmikId": { "type": "string", "maxLength": 64 },
+        "namaPenjaga": { "type": "string", "maxLength": 120 },
+        "telefonPenjaga": { "type": "string", "maxLength": 30 },
+        "tahapSemasa": { "type": "string", "maxLength": 40 },
+        "juzukSemasa": { "type": "integer" },
+        "surahSemasa": { "type": "string", "maxLength": 80 },
+        "ayatSemasa": { "type": "integer" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "aktif": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nama", "kodMurid", "classId", "tahun", "jantina", "tahapSemasa", "juzukSemasa", "surahSemasa", "ayatSemasa", "aktif", "createdAt", "updatedAt"]
+    },
+    "TasmikRecord": {
+      "title": "TasmikRecord",
+      "description": "Individual Quran or Iqra Tasmik recitation session log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "tarikh": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "jenisBacaan": { "type": "string", "enum": ["Iqra", "Al-Quran", "Hafazan"] },
+        "tahapIqra": { "type": "string", "maxLength": 30 },
+        "juzuk": { "type": "integer" },
+        "surah": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ayatMula": { "type": "integer" },
+        "ayatTamat": { "type": "integer" },
+        "mukaSuratMula": { "type": "integer" },
+        "mukaSuratTamat": { "type": "integer" },
+        "tahapPenguasaan": { "type": "string", "enum": ["Cemerlang", "Baik", "Sederhana", "Perlu Bimbingan"] },
+        "skorTajwid": { "type": "integer" },
+        "skorKelancaran": { "type": "integer" },
+        "skorMakhraj": { "type": "integer" },
+        "catatanGuru": { "type": "string", "maxLength": 500 },
+        "statusSemakan": { "type": "string", "enum": ["Disahkan", "Perlu Semakan", "Ulang Bacaan"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "teacherId", "teacherUid", "classId", "sessionId", "tarikh", "jenisBacaan", "juzuk", "surah", "ayatMula", "ayatTamat", "tahapPenguasaan", "skorTajwid", "skorKelancaran", "skorMakhraj", "statusSemakan", "createdAt", "updatedAt"]
+    },
+    "ReadingEvaluation": {
+      "title": "ReadingEvaluation",
+      "description": "Periodic Quran reading evaluation and grading rubric.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "tarikh": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "tempohPenilaian": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "markahTajwid": { "type": "integer" },
+        "markahFasahah": { "type": "integer" },
+        "markahKelancaran": { "type": "integer" },
+        "markahAdab": { "type": "integer" },
+        "gredKeseluruhan": { "type": "string", "enum": ["A", "B", "C", "D"] },
+        "ulasan": { "type": "string", "maxLength": 500 },
+        "cadanganTindakan": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "teacherId", "teacherUid", "classId", "sessionId", "tarikh", "tempohPenilaian", "markahTajwid", "markahFasahah", "markahKelancaran", "markahAdab", "gredKeseluruhan", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and academic audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["ADMIN", "TEACHER", "STUDENT"] },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorName", "actorRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "HomeReading": {
+      "title": "HomeReading",
+      "description": "Self-logged home Quran or Iqra reading submitted by a student for teacher review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 80 },
+        "tarikh": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "jenisBacaan": { "type": "string", "enum": ["Iqra", "Al-Quran", "Hafazan"] },
+        "tahapIqra": { "type": "string", "maxLength": 30 },
+        "juzuk": { "type": "integer" },
+        "surah": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ayatMula": { "type": "integer" },
+        "ayatTamat": { "type": "integer" },
+        "tempohMinit": { "type": "integer" },
+        "catatanMurid": { "type": "string", "maxLength": 500 },
+        "statusSemakan": { "type": "string", "enum": ["Menunggu Semakan Guru", "Disemak Guru", "Perlu Semakan"] },
+        "ulasanGuru": { "type": "string", "maxLength": 500 },
+        "disemakOlehNama": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentName", "studentUid", "tarikh", "jenisBacaan", "juzuk", "surah", "ayatMula", "ayatTamat", "tempohMinit", "statusSemakan", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserAccount" },
+      "description": "User accounts and roles; owner or admin readable."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "AdminMarker" },
+      "description": "Trusted admin role marker documents."
+    },
+    "/schoolSettings/{settingId}": {
+      "schema": { "$ref": "SchoolSettings" },
+      "description": "School settings for SK Sri Pulai Perdana."
+    },
+    "/academicSessions/{sessionId}": {
+      "schema": { "$ref": "AcademicSession" },
+      "description": "Academic sessions."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "SchoolClass" },
+      "description": "Classroom cohorts."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "TeacherProfile" },
+      "description": "Teacher profiles."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "StudentProfile" },
+      "description": "Student profiles."
+    },
+    "/tasmikRecords/{recordId}": {
+      "schema": { "$ref": "TasmikRecord" },
+      "description": "Tasmik recitation logs."
+    },
+    "/evaluations/{evalId}": {
+      "schema": { "$ref": "ReadingEvaluation" },
+      "description": "Periodic reading evaluations."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "AuditLog" },
+      "description": "Immutable audit logs."
+    },
+    "/homeReadings/{readingId}": {
+      "schema": { "$ref": "HomeReading" },
+      "description": "Student self-logged home reading entries reviewed by teachers."
+    }
+  }
+}

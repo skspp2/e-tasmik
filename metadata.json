@@ -1,0 +1,6 @@
+{
+  "name": "SISTEM e-TASMIK · SK Sri Pulai Perdana",
+  "description": "Sistem Pengurusan dan Pemantauan Tasmik Bacaan al-Quran untuk Pentadbir, Guru Tasmik, dan Murid SK Sri Pulai Perdana.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
